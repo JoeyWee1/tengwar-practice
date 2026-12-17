@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1d1a16">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Tengwar Practice</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="preload" href="fonts/AlcarinTengwar-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="top">
+    <div class="prompt">
+      <div class="meta"><span id="tag"></span><span id="score"></span></div>
+      <div id="word">…</div>
+    </div>
+    <nav class="actions">
+      <button id="btn-reveal" class="primary">Show answer</button>
+      <button id="btn-next">Next word ›</button>
+      <button id="btn-guide">Guide</button>
+      <button id="btn-settings" aria-label="Settings">⚙</button>
+    </nav>
+  </header>
+
+  <section id="answer" hidden>
+    <div class="answer-main">
+      <div id="answer-tengwar" class="tengwar"></div>
+      <div class="grade">
+        <span>Did you get it?</span>
+        <button id="btn-right" class="good">✓ Got it</button>
+        <button id="btn-wrong" class="bad">✗ Not quite</button>
+        <button id="btn-trace" title="Show the answer faintly on the canvas to trace over">Trace</button>
+      </div>
+    </div>
+    <ol id="breakdown"></ol>
+  </section>
+
+  <main id="pad">
+    <div id="ghost" class="tengwar" aria-hidden="true"></div>
+    <div id="guidelines" aria-hidden="true"></div>
+    <canvas id="canvas"></canvas>
+    <div class="pad-tools">
+      <button id="btn-undo" aria-label="Undo">↶ Undo</button>
+      <button id="btn-clear" aria-label="Clear">Clear</button>
+    </div>
+    <div id="pen-hint">Write here with your pen</div>
+  </main>
+
+  <dialog id="guide">
+    <div class="dlg-head"><h2>Quick guide · English orthographic mode</h2><button class="close">✕</button></div>
+    <div class="dlg-body">
+      <div class="lookup">
+        <input id="lookup-input" type="text" placeholder="Type any word to see it in Tengwar" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <div id="lookup-out" class="tengwar"></div>
+        <ol id="lookup-breakdown"></ol>
+      </div>
+      <div id="guide-content"></div>
+    </div>
+  </dialog>
+
+  <dialog id="settings">
+    <div class="dlg-head"><h2>Settings</h2><button class="close">✕</button></div>
+    <div class="dlg-body settings">
+      <label>Words
+        <select id="set-source">
+          <option value="mix">English with some Tolkien names</option>
+          <option value="english">English only</option>
+          <option value="lotr">Tolkien names only</option>
+        </select>
+      </label>
+      <label>Difficulty
+        <select id="set-level">
+          <option value="0">All</option>
+          <option value="1">Easy (short words)</option>
+          <option value="2">Medium</option>
+          <option value="3">Hard (long words)</option>
+        </select>
+      </label>
+      <label>Finger drawing
+        <select id="set-touch">
+          <option value="auto">Ignore fingers once the pen is used (palm rejection)</option>
+          <option value="on">Always allow fingers</option>
+          <option value="off">Pen only</option>
+        </select>
+      </label>
+      <label>Ink thickness
+        <input id="set-width" type="range" min="1" max="8" step="0.5">
+      </label>
+      <label class="check"><input id="set-pressure" type="checkbox"> Pressure-sensitive ink</label>
+      <label class="check"><input id="set-lines" type="checkbox"> Show writing guidelines</label>
+      <label class="check"><input id="set-autoclear" type="checkbox"> Clear the pad on next word</label>
+      <button id="reset-stats">Reset my progress</button>
+      <p class="small">Tengwar font: Alcarin Tengwar by Toshi Omagari, SIL Open Font License 1.1. Spelling rules follow the English mode of the Tecendil Tengwar Handbook.</p>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
