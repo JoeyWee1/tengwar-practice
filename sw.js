@@ -1,7 +1,7 @@
 // Network-first, always revalidating with the server, so an installed copy picks up new
 // versions on the next launch while online. The cache keeps it working offline.
-const CACHE = 'tengwar-v2';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'tengwar.js', 'words.js', 'manifest.webmanifest',
+const CACHE = 'tengwar-v3';
+const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'tengwar.js', 'words.js', 'lessons.js', 'learn.js', 'manifest.webmanifest',
   'fonts/AlcarinTengwar-Regular.woff2', 'fonts/AlcarinTengwar-Bold.woff2', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE)

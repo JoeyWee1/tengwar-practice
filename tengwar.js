@@ -64,6 +64,12 @@ const VOICED_TH = new Set([
   'gather', 'leather', 'smooth', 'breathe', 'bathe', 'clothes', 'worthy', 'farther', 'further',
 ]);
 
+// Words where "ng" before e/i is still the single sound of "ring" (unlike "finger" or "danger").
+const PLAIN_NG = new Set([
+  'singer', 'singers', 'singing', 'ringing', 'ringer', 'bringing', 'bringer', 'hanging', 'hanger',
+  'longing', 'belonging', 'winged', 'ringed', 'swinging', 'clinging',
+]);
+
 const ABBREV = {
   the: { cps: [T.extAndo], note: 'Abbreviation: "the" is written with extended ando.' },
   of: { cps: [T.extUmbar], note: 'Abbreviation: "of" is written with extended umbar.' },
@@ -106,7 +112,7 @@ function tokenize(word) {
     else if (two === 'qu') tok = { letters: 'qu', base: T.quesse, extra: [M.wave] };
     else if (two === 'll') tok = { letters: 'll', base: T.alda };
     else if (two === 'ng') {
-      if (next && 'eiy'.includes(next)) tok = { letters: 'ng', base: T.ungwe, extra: [M.nasal], note: 'n + soft g' };
+      if (next && 'eiy'.includes(next) && !PLAIN_NG.has(w)) tok = { letters: 'ng', base: T.ungwe, extra: [M.nasal], note: 'n + soft g' };
       else tok = { letters: 'ng', base: T.nwalme };
     }
     if (tok) { tok.type = 'C'; toks.push(tok); i += 2; continue; }
