@@ -80,11 +80,15 @@ canvas#canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-a
 #ghost.show { display: flex; }
 #guidelines { position: absolute; inset: 0; pointer-events: none; display: none; }
 #guidelines.show {
+  /* repeating ruled rows with a fixed height, so spacing stays the same in portrait and landscape */
+  --row: clamp(150px, 26vmin, 240px);
   display: block;
-  background:
-    linear-gradient(to bottom, transparent calc(35% - 1px), var(--pad-line) 35%, transparent calc(35% + 1px)),
+  background-image:
+    linear-gradient(to bottom, transparent calc(30% - 1px), var(--pad-line) 30%, transparent calc(30% + 1px)),
     linear-gradient(to bottom, transparent calc(60% - 1px), var(--pad-line-strong) 60%, transparent calc(60% + 1px)),
-    linear-gradient(to bottom, transparent calc(80% - 1px), var(--pad-line) 80%, transparent calc(80% + 1px));
+    linear-gradient(to bottom, transparent calc(85% - 1px), var(--pad-line) 85%, transparent calc(85% + 1px));
+  background-size: 100% var(--row);
+  background-repeat: repeat-y;
 }
 .pad-tools { position: absolute; z-index: 2; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; gap: 10px; }
 .pad-tools button { background: rgba(42,33,24,.85); }
