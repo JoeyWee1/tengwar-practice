@@ -67,26 +67,28 @@ button.on { outline: 2px solid var(--accent); }
 
 main#pad {
   position: relative; flex: 1; min-height: 0;
-  background: var(--paper);
+  background: var(--pad-bg);
   touch-action: none;
+  --pad-bg: #14120f; --pad-line: rgba(255, 245, 220, .16); --pad-line-strong: rgba(255, 245, 220, .32); --pad-faint: rgba(255, 245, 220, .3);
 }
+body.light main#pad { --pad-bg: #f6efe0; --pad-line: rgba(42,33,24,.15); --pad-line-strong: rgba(42,33,24,.35); --pad-faint: rgba(42,33,24,.35); }
 canvas#canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
 #ghost {
   position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
-  font-size: min(30vh, 22vw); color: rgba(180, 140, 70, .28); pointer-events: none; line-height: 1;
+  font-size: min(30vh, 22vw); color: rgba(217, 164, 65, .3); pointer-events: none; line-height: 1;
 }
 #ghost.show { display: flex; }
 #guidelines { position: absolute; inset: 0; pointer-events: none; display: none; }
 #guidelines.show {
   display: block;
   background:
-    linear-gradient(to bottom, transparent calc(35% - 1px), rgba(42,33,24,.15) 35%, transparent calc(35% + 1px)),
-    linear-gradient(to bottom, transparent calc(60% - 1px), rgba(42,33,24,.35) 60%, transparent calc(60% + 1px)),
-    linear-gradient(to bottom, transparent calc(80% - 1px), rgba(42,33,24,.15) 80%, transparent calc(80% + 1px));
+    linear-gradient(to bottom, transparent calc(35% - 1px), var(--pad-line) 35%, transparent calc(35% + 1px)),
+    linear-gradient(to bottom, transparent calc(60% - 1px), var(--pad-line-strong) 60%, transparent calc(60% + 1px)),
+    linear-gradient(to bottom, transparent calc(80% - 1px), var(--pad-line) 80%, transparent calc(80% + 1px));
 }
-.pad-tools { position: absolute; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; gap: 10px; }
+.pad-tools { position: absolute; z-index: 2; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; gap: 10px; }
 .pad-tools button { background: rgba(42,33,24,.85); }
-#pen-hint { position: absolute; left: 20px; bottom: 20px; color: rgba(42,33,24,.35); font-size: 18px; pointer-events: none; }
+#pen-hint { position: absolute; left: 20px; bottom: 20px; color: var(--pad-faint); font-size: 18px; pointer-events: none; }
 
 dialog {
   width: min(1000px, 94vw); max-height: 90vh; padding: 0; border: 1px solid #4b4336; border-radius: 16px;

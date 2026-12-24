@@ -5,7 +5,7 @@ const $ = (s) => document.querySelector(s);
 const cp = (...c) => String.fromCodePoint(...c);
 
 // ---------- settings & stats ----------
-const DEFAULTS = { source: 'mix', level: '0', touch: 'auto', width: 3, pressure: true, lines: true, autoclear: true };
+const DEFAULTS = { source: 'mix', level: '0', touch: 'auto', width: 3.5, pressure: true, lines: true, autoclear: true, theme: 'dark' };
 const settings = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('tw.settings') || '{}') };
 const stats = JSON.parse(localStorage.getItem('tw.stats') || '{}'); // word -> {r, w}
 const saveSettings = () => localStorage.setItem('tw.settings', JSON.stringify(settings));
@@ -102,8 +102,13 @@ function grade(ok) {
 // ---------- drawing pad (low-latency) ----------
 const pad = (() => {
   const canvas = $('#canvas');
-  // desynchronized lets Chrome draw straight to the screen, bypassing the compositor queue
-  const ctx = canvas.getContext('2d', { desynchronized: true });
+  // Plain, opaque canvas. The "desynchronized" low-latency mode is not used: on Samsung tablets it
+  // showed a black backing and held strokes back for seconds. Drawing happens straight in the
+  // pointer handlers, so ink appears on the very next frame.
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const colors = () => (settings.theme === 'light'
+    ? { bg: '#f6efe0', ink: '#1a140e' }
+    : { bg: '#14120f', ink: '#fff8e6' });
   let dpr = 1;
   const strokes = [];       // finished strokes: {pts:[[x,y,w]], erase}
   let active = new Map();   // pointerId -> stroke
@@ -120,14 +125,15 @@ const pad = (() => {
   }
   function setStyle(s) {
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#2a2118'; ctx.fillStyle = '#2a2118';
-    ctx.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
+    const c = colors();
+    ctx.strokeStyle = s.erase ? c.bg : c.ink; ctx.fillStyle = ctx.strokeStyle;
+    ctx.globalCompositeOperation = 'source-over';
   }
   function widthFor(e) {
     const base = settings.width * dpr;
     if (!settings.pressure || e.pointerType !== 'pen') return base;
     const p = e.pressure || 0.5;
-    return base * (0.35 + 1.3 * p);
+    return base * (0.7 + 0.8 * p); // light touches still leave a clearly visible line
   }
   function seg(s, a, b) {
     ctx.lineWidth = s.erase ? 28 * dpr : (a[2] + b[2]) / 2;
@@ -144,7 +150,8 @@ const pad = (() => {
   }
   function redraw() {
     ctx.globalCompositeOperation = 'source-over';
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = colors().bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     for (const s of strokes) drawStroke(s);
     for (const s of active.values()) drawStroke(s);
   }
@@ -207,6 +214,7 @@ const pad = (() => {
     resize,
     clear() { strokes.length = 0; active.clear(); redraw(); },
     undo() { strokes.pop(); redraw(); },
+    redraw,
   };
 })();
 
@@ -318,20 +326,23 @@ function bind() {
 
   // settings
   const src = $('#set-source'), lvl = $('#set-level'), tch = $('#set-touch'), wid = $('#set-width');
-  const prs = $('#set-pressure'), lns = $('#set-lines'), acl = $('#set-autoclear');
+  const thm = $('#set-theme'), prs = $('#set-pressure'), lns = $('#set-lines'), acl = $('#set-autoclear');
   src.value = settings.source; lvl.value = settings.level; tch.value = settings.touch; wid.value = settings.width;
-  prs.checked = settings.pressure; lns.checked = settings.lines; acl.checked = settings.autoclear;
+  thm.value = settings.theme; prs.checked = settings.pressure; lns.checked = settings.lines; acl.checked = settings.autoclear;
   const apply = () => {
-    Object.assign(settings, { source: src.value, level: lvl.value, touch: tch.value, width: Number(wid.value), pressure: prs.checked, lines: lns.checked, autoclear: acl.checked });
+    Object.assign(settings, { theme: thm.value, source: src.value, level: lvl.value, touch: tch.value, width: Number(wid.value), pressure: prs.checked, lines: lns.checked, autoclear: acl.checked });
     $('#guidelines').classList.toggle('show', settings.lines);
+    document.body.classList.toggle('light', settings.theme === 'light');
+    pad.redraw();
     saveSettings();
   };
-  [src, lvl, tch, wid, prs, lns, acl].forEach((el) => el.addEventListener('change', apply));
+  [thm, src, lvl, tch, wid, prs, lns, acl].forEach((el) => el.addEventListener('change', apply));
   src.addEventListener('change', nextWord); lvl.addEventListener('change', nextWord);
   $('#reset-stats').onclick = () => {
     if (confirm('Reset your progress?')) { for (const k in stats) delete stats[k]; saveStats(); updateScore(); }
   };
   $('#guidelines').classList.toggle('show', settings.lines);
+  document.body.classList.toggle('light', settings.theme === 'light');
 }
 
 async function start() {
@@ -339,6 +350,15 @@ async function start() {
   buildGuide();
   try { await document.fonts.load("40px 'Alcarin Tengwar'", cp(T.tinco)); } catch {}
   nextWord();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then((reg) => reg.update()).catch(() => {});
+    // when a new version takes over, reload once so the installed app runs the new code
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloaded || !navigator.serviceWorker.controller) return;
+      reloaded = true;
+      location.reload();
+    });
+  }
 }
 start();

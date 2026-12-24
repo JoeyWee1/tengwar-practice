@@ -39,9 +39,9 @@
   </section>
 
   <main id="pad">
-    <div id="ghost" class="tengwar" aria-hidden="true"></div>
-    <div id="guidelines" aria-hidden="true"></div>
     <canvas id="canvas"></canvas>
+    <div id="guidelines" aria-hidden="true"></div>
+    <div id="ghost" class="tengwar" aria-hidden="true"></div>
     <div class="pad-tools">
       <button id="btn-undo" aria-label="Undo">↶ Undo</button>
       <button id="btn-clear" aria-label="Clear">Clear</button>
@@ -84,6 +84,12 @@
           <option value="auto">Ignore fingers once the pen is used (palm rejection)</option>
           <option value="on">Always allow fingers</option>
           <option value="off">Pen only</option>
+        </select>
+      </label>
+      <label>Writing pad
+        <select id="set-theme">
+          <option value="dark">Dark pad, bright ink</option>
+          <option value="light">Light paper, dark ink</option>
         </select>
       </label>
       <label>Ink thickness
