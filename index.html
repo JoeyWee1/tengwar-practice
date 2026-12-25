@@ -21,6 +21,7 @@
       <button id="btn-reveal" class="primary">Show answer</button>
       <button id="btn-next">Next word ›</button>
       <button id="btn-learn">Learn</button>
+      <button id="btn-read">Read</button>
       <button id="btn-guide">Guide</button>
       <button id="btn-settings" aria-label="Settings">⚙</button>
     </nav>
@@ -46,6 +47,32 @@
       <button id="lesson-guide">Guide</button>
     </div>
     <div id="lesson-body"></div>
+  </section>
+
+  <section id="reader" hidden>
+    <div class="reader-bar">
+      <button id="reader-exit" aria-label="Leave reading">✕</button>
+      <select id="reader-book" aria-label="Book"></select>
+      <select id="reader-level" aria-label="Sentence length">
+        <option value="all">Any length</option>
+        <option value="short">Short sentences</option>
+        <option value="medium">Medium sentences</option>
+        <option value="long">Long sentences</option>
+        <option value="learned">Only what my lessons have covered</option>
+      </select>
+      <button id="reader-guide">Guide</button>
+    </div>
+    <div class="reader-page">
+      <p id="reader-text"></p>
+      <p id="reader-hint" class="small">Tap a word if you get stuck.</p>
+      <div id="reader-word" hidden><b></b><ol class="breakdown"></ol></div>
+      <div id="reader-english" hidden><p></p><cite></cite></div>
+    </div>
+    <div class="reader-actions">
+      <button id="reader-back">‹ Back</button>
+      <button id="reader-show" class="primary">Show English</button>
+      <button id="reader-next">Next ›</button>
+    </div>
   </section>
 
   <main id="pad">

@@ -1,7 +1,8 @@
-import { transcribe, T, M, NAMES } from './tengwar.js';
+import { transcribe, T, M, NAMES, PUNCTUATION } from './tengwar.js';
 import { WORDS, display } from './words.js';
 import { canSpell } from './lessons.js';
 import { createLearn } from './learn.js';
+import { createReader } from './reader.js';
 
 const $ = (s) => document.querySelector(s);
 const cp = (...c) => String.fromCodePoint(...c);
@@ -308,6 +309,12 @@ function buildGuide() {
     ${cell(transcribe('and').text, 'and', 'ando + nasal bar')}
   </div>
 
+  <h3>Punctuation</h3>
+  <div class="grid">
+    ${[[',', 'comma'], ['.', 'full stop'], [':', 'colon'], ['!', 'exclamation mark'], ['?', 'question mark']].map(([c, nm]) => cell(cp(T.tinco) + PUNCTUATION[c], c, nm)).join('')}
+  </div>
+  <p>Reading mode leaves out quotation marks and apostrophes: "don't" is written as "dont".</p>
+
   <h3>Tips</h3>
   <ul>
     <li>Spell the word, not the sound: "night" keeps its gh (unquë), "knight" keeps its k.</li>
@@ -333,6 +340,8 @@ const learn = createLearn({
   },
 });
 
+const reader = createReader({ renderBreakdown, knownKeys: () => learn.knownKeys(), resizePad: () => pad.resize() });
+
 // ---------- wiring ----------
 function bind() {
   $('#btn-next').onclick = () => nextWord();
@@ -348,6 +357,7 @@ function bind() {
   $('#btn-clear').onclick = () => pad.clear();
   $('#btn-guide').onclick = () => { $('#guide').showModal(); };
   $('#btn-learn').onclick = () => learn.open();
+  $('#btn-read').onclick = () => reader.open();
   $('#btn-settings').onclick = () => { $('#settings').showModal(); };
   document.querySelectorAll('dialog .close').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
   document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
@@ -377,7 +387,7 @@ function bind() {
   [thm, src, lvl, tch, wid, prs, lns, acl].forEach((el) => el.addEventListener('change', apply));
   src.addEventListener('change', nextWord); lvl.addEventListener('change', nextWord);
   $('#reset-stats').onclick = () => {
-    if (confirm('Reset your progress, including lessons?')) { learn.reset(); for (const k in stats) delete stats[k]; saveStats(); updateScore(); }
+    if (confirm('Reset your progress, including lessons?')) { learn.reset(); reader.reset(); for (const k in stats) delete stats[k]; saveStats(); updateScore(); }
   };
   $('#guidelines').classList.toggle('show', settings.lines);
   document.body.classList.toggle('light', settings.theme === 'light');
