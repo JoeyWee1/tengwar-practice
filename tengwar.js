@@ -62,6 +62,15 @@ const VOICED_TH = new Set([
   'without', 'other', 'others', 'another', 'mother', 'father', 'brother', 'together',
   'weather', 'whether', 'either', 'neither', 'feather', 'rather', 'northern', 'southern',
   'gather', 'leather', 'smooth', 'breathe', 'bathe', 'clothes', 'worthy', 'farther', 'further',
+  'altogether', 'therein', 'therewith', 'therefore', 'hither', 'thither', 'bother', 'brothers', 'mothers', 'fathers',
+  // contractions, as they look once the apostrophe is dropped
+  'thats', 'theres', 'theyll', 'theyre', 'theyve', 'theyd',
+]);
+
+// Words where "ng" before e/i is still the single sound of "ring" (unlike "finger" or "danger").
+const PLAIN_NG = new Set([
+  'singer', 'singers', 'singing', 'ringing', 'ringer', 'bringing', 'bringer', 'hanging', 'hanger',
+  'longing', 'belonging', 'winged', 'ringed', 'swinging', 'clinging',
 ]);
 
 const ABBREV = {
@@ -106,7 +115,7 @@ function tokenize(word) {
     else if (two === 'qu') tok = { letters: 'qu', base: T.quesse, extra: [M.wave] };
     else if (two === 'll') tok = { letters: 'll', base: T.alda };
     else if (two === 'ng') {
-      if (next && 'eiy'.includes(next)) tok = { letters: 'ng', base: T.ungwe, extra: [M.nasal], note: 'n + soft g' };
+      if (next && 'eiy'.includes(next) && !PLAIN_NG.has(w)) tok = { letters: 'ng', base: T.ungwe, extra: [M.nasal], note: 'n + soft g' };
       else tok = { letters: 'ng', base: T.nwalme };
     }
     if (tok) { tok.type = 'C'; toks.push(tok); i += 2; continue; }
@@ -309,6 +318,9 @@ function markName(marks) {
   if (marks.length === 2 && marks[0] === M.o && marks[1] === M.o) return 'oo (two right curls)';
   return marks.map((m) => MARK_NAMES[m]).join(' + ');
 }
+
+// Punctuation from the handbook: dots (pusta) for pauses, and Tengwar forms of ! and ?.
+export const PUNCTUATION = { ',': '\uE060', '.': '\uE061', ':': '\uE062', '!': '\uE065', '?': '\uE066' };
 
 export function transcribePhrase(s) {
   return s.trim().split(/\s+/).map((w) => transcribe(w).text).join(' ');

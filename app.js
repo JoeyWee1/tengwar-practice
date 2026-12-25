@@ -1,5 +1,8 @@
-import { transcribe, T, M, NAMES } from './tengwar.js';
+import { transcribe, T, M, NAMES, PUNCTUATION } from './tengwar.js';
 import { WORDS, display } from './words.js';
+import { canSpell } from './lessons.js';
+import { createLearn } from './learn.js';
+import { createReader } from './reader.js';
 
 const $ = (s) => document.querySelector(s);
 const cp = (...c) => String.fromCodePoint(...c);
@@ -15,6 +18,12 @@ const saveStats = () => localStorage.setItem('tw.stats', JSON.stringify(stats));
 let current = null;
 let history = [];
 function pool() {
+  if (settings.source === 'learned') {
+    const known = learn.knownKeys();
+    const words = WORDS.filter((w) => canSpell(known, w.word));
+    const have = new Set(words.map((w) => w.word));
+    return [...words, ...learn.finishedWords().filter((w) => !have.has(w)).map((word) => ({ word, level: 1, tag: 'english' }))];
+  }
   return WORDS.filter((w) => {
     if (settings.level !== '0' && String(w.level) !== settings.level) return false;
     if (settings.source === 'english') return w.tag === 'english';
@@ -71,11 +80,23 @@ function renderBreakdown(el, res) {
     el.append(li);
   }
 }
+// Put text on the pad's tracing layer, shrunk if needed so long words fit.
+function setGhost(text, show) {
+  const g = $('#ghost');
+  g.classList.toggle('show', show);
+  g.innerHTML = '';
+  const span = document.createElement('span');
+  span.textContent = text;
+  g.append(span);
+  g.style.fontSize = '';
+  if (!show) return;
+  const room = g.clientWidth * 0.92;
+  if (span.offsetWidth > room) g.style.fontSize = `${parseFloat(getComputedStyle(g).fontSize) * room / span.offsetWidth}px`;
+}
 let graded = false;
 function showAnswer() {
   const res = transcribe(current.word);
   $('#answer-tengwar').textContent = res.text;
-  $('#ghost').textContent = res.text;
   renderBreakdown($('#breakdown'), res);
   $('#answer').hidden = false;
   $('#btn-reveal').textContent = 'Hide answer';
@@ -288,6 +309,12 @@ function buildGuide() {
     ${cell(transcribe('and').text, 'and', 'ando + nasal bar')}
   </div>
 
+  <h3>Punctuation</h3>
+  <div class="grid">
+    ${[[',', 'comma'], ['.', 'full stop'], [':', 'colon'], ['!', 'exclamation mark'], ['?', 'question mark']].map(([c, nm]) => cell(cp(T.tinco) + PUNCTUATION[c], c, nm)).join('')}
+  </div>
+  <p>Reading mode leaves out quotation marks and apostrophes: "don't" is written as "dont".</p>
+
   <h3>Tips</h3>
   <ul>
     <li>Spell the word, not the sound: "night" keeps its gh (unquë), "knight" keeps its k.</li>
@@ -297,6 +324,24 @@ function buildGuide() {
   </div>`;
 }
 
+// ---------- lessons ----------
+const learn = createLearn({
+  pad,
+  renderBreakdown,
+  setGhost,
+  enter() { hideAnswer(); },
+  leave() { nextWord(); },
+  practiseLearned() {
+    settings.source = 'learned';
+    settings.level = '0';
+    $('#set-source').value = 'learned';
+    $('#set-level').value = '0';
+    saveSettings();
+  },
+});
+
+const reader = createReader({ renderBreakdown, knownKeys: () => learn.knownKeys(), resizePad: () => pad.resize() });
+
 // ---------- wiring ----------
 function bind() {
   $('#btn-next').onclick = () => nextWord();
@@ -304,12 +349,15 @@ function bind() {
   $('#btn-right').onclick = () => grade(true);
   $('#btn-wrong').onclick = () => grade(false);
   $('#btn-trace').onclick = () => {
-    const on = $('#ghost').classList.toggle('show');
+    const on = !$('#ghost').classList.contains('show');
+    setGhost(transcribe(current.word).text, on);
     $('#btn-trace').classList.toggle('on', on);
   };
   $('#btn-undo').onclick = () => pad.undo();
   $('#btn-clear').onclick = () => pad.clear();
   $('#btn-guide').onclick = () => { $('#guide').showModal(); };
+  $('#btn-learn').onclick = () => learn.open();
+  $('#btn-read').onclick = () => reader.open();
   $('#btn-settings').onclick = () => { $('#settings').showModal(); };
   document.querySelectorAll('dialog .close').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
   document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
@@ -339,7 +387,7 @@ function bind() {
   [thm, src, lvl, tch, wid, prs, lns, acl].forEach((el) => el.addEventListener('change', apply));
   src.addEventListener('change', nextWord); lvl.addEventListener('change', nextWord);
   $('#reset-stats').onclick = () => {
-    if (confirm('Reset your progress?')) { for (const k in stats) delete stats[k]; saveStats(); updateScore(); }
+    if (confirm('Reset your progress, including lessons?')) { learn.reset(); reader.reset(); for (const k in stats) delete stats[k]; saveStats(); updateScore(); }
   };
   $('#guidelines').classList.toggle('show', settings.lines);
   document.body.classList.toggle('light', settings.theme === 'light');

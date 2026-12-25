@@ -20,6 +20,8 @@
     <nav class="actions">
       <button id="btn-reveal" class="primary">Show answer</button>
       <button id="btn-next">Next word ›</button>
+      <button id="btn-learn">Learn</button>
+      <button id="btn-read">Read</button>
       <button id="btn-guide">Guide</button>
       <button id="btn-settings" aria-label="Settings">⚙</button>
     </nav>
@@ -38,6 +40,41 @@
     <ol id="breakdown"></ol>
   </section>
 
+  <section id="lesson" hidden>
+    <div class="lesson-bar">
+      <button id="lesson-exit" aria-label="Leave the lesson">✕</button>
+      <div class="lesson-where"><span id="lesson-title"></span><div class="track"><div id="lesson-progress"></div></div></div>
+      <button id="lesson-guide">Guide</button>
+    </div>
+    <div id="lesson-body"></div>
+  </section>
+
+  <section id="reader" hidden>
+    <div class="reader-bar">
+      <button id="reader-exit" aria-label="Leave reading">✕</button>
+      <select id="reader-book" aria-label="Book"></select>
+      <select id="reader-level" aria-label="Sentence length">
+        <option value="all">Any length</option>
+        <option value="short">Short sentences</option>
+        <option value="medium">Medium sentences</option>
+        <option value="long">Long sentences</option>
+        <option value="learned">Only what my lessons have covered</option>
+      </select>
+      <button id="reader-guide">Guide</button>
+    </div>
+    <div class="reader-page">
+      <p id="reader-text"></p>
+      <p id="reader-hint" class="small">Tap a word if you get stuck.</p>
+      <div id="reader-word" hidden><b></b><ol class="breakdown"></ol></div>
+      <div id="reader-english" hidden><p></p><cite></cite></div>
+    </div>
+    <div class="reader-actions">
+      <button id="reader-back">‹ Back</button>
+      <button id="reader-show" class="primary">Show English</button>
+      <button id="reader-next">Next ›</button>
+    </div>
+  </section>
+
   <main id="pad">
     <canvas id="canvas"></canvas>
     <div id="guidelines" aria-hidden="true"></div>
@@ -48,6 +85,14 @@
     </div>
     <div id="pen-hint">Write here with your pen</div>
   </main>
+
+  <dialog id="learn">
+    <div class="dlg-head"><h2>Learn step by step</h2><button class="close">✕</button></div>
+    <div class="dlg-body">
+      <div id="learn-top"></div>
+      <ol id="learn-list"></ol>
+    </div>
+  </dialog>
 
   <dialog id="guide">
     <div class="dlg-head"><h2>Quick guide · English orthographic mode</h2><button class="close">✕</button></div>
@@ -69,6 +114,7 @@
           <option value="mix">English with some Tolkien names</option>
           <option value="english">English only</option>
           <option value="lotr">Tolkien names only</option>
+          <option value="learned">Only what my lessons have covered</option>
         </select>
       </label>
       <label>Difficulty
